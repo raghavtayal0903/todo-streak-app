@@ -1,11 +1,12 @@
 // 1. Replace PASTE_YOUR_API_KEY_HERE with your apiKey from Firebase Project Settings
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY_HERE",
+    apiKey: "AIzaSyAvC9Jhsc7_zHhNMvNqAmX95-Xnv4PfiOQ",
   authDomain: "to-do-1ae58.firebaseapp.com",
   projectId: "to-do-1ae58",
   storageBucket: "to-do-1ae58.firebasestorage.app",
   messagingSenderId: "397244902009",
-  appId: "1:397244902009:web:ccd46f8b96849665a4c2a8"
+  appId: "1:397244902009:web:ccd46f8b96849665a4c2a8",
+  measurementId: "G-T4LHL707DW"
 };
 
 firebase.initializeApp(firebaseConfig);
