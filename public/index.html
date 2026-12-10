@@ -3,91 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dual-Mode To-Do & Streak Tracker</title>
+  <title>TaskFlow — Daily & Normal To-Do with Streaks</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>TaskFlow</h1>
-      <div class="mode-switch">
-        <button id="btn-normal" class="active">Normal Mode</button>
-        <button id="btn-daily">Daily Mode</button>
+    <header class="header">
+      <div>
+        <h1>TaskFlow</h1>
+        <p id="today-label" class="subtitle"></p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-card streak">
+          <span class="stat-value" id="current-streak">0</span>
+          <span class="stat-label">🔥 Current Streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="best-streak">0</span>
+          <span class="stat-label">🏆 Best Streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="daily-count">0/0</span>
+          <span class="stat-label">🔁 Daily Done</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="normal-count">0/0</span>
+          <span class="stat-label">✅ Normal Done</span>
+        </div>
       </div>
     </header>
 
-    <!-- NORMAL MODE (Groceries & Everyday Tasks) -->
-    <section id="normal-section" class="mode-panel">
-      <div class="panel-header">
-        <h2>Groceries & Everyday Tasks</h2>
-      </div>
+    <div id="status-banner" class="banner hidden"></div>
 
-      <form id="normal-form" class="add-form">
-        <input type="text" id="normal-title" placeholder="Add item (e.g., Eggs, Pay rent)..." required />
-        <div class="qty-input">
-          <label for="normal-count">Qty</label>
-          <input type="number" id="normal-count" value="1" min="1" />
+    <form id="task-form" class="task-form">
+      <input
+        type="text"
+        id="task-input"
+        placeholder="Add a new task..."
+        required
+        autocomplete="off"
+      />
+      <select id="task-mode" aria-label="Task Mode">
+        <option value="daily">🔁 Daily Habit</option>
+        <option value="normal">📌 Normal Task</option>
+      </select>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <main class="grid-layout">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>🔁 Daily Tasks</h2>
+          <span class="badge">Resets every day</span>
         </div>
-        <button type="submit">Add</button>
-      </form>
+        <ul id="daily-list" class="task-list"></ul>
+      </section>
 
-      <ul id="normal-list" class="task-list"></ul>
-    </section>
-
-    <!-- DAILY MODE (Habits + Calendar + Streak System) -->
-    <section id="daily-section" class="mode-panel hidden">
-      <div class="streak-bar">
-        <div class="streak-card">
-          <span class="streak-label">Current Streak</span>
-          <span class="streak-value" id="current-streak">0 days</span>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>📌 Normal Tasks</h2>
+          <span class="badge">One-time tasks</span>
         </div>
-        <div class="streak-card">
-          <span class="streak-label">Best Streak</span>
-          <span class="streak-value" id="best-streak">0 days</span>
-        </div>
-      </div>
+        <ul id="normal-list" class="task-list"></ul>
+      </section>
 
-      <div class="daily-grid">
-        <!-- Left: Daily Tasks for Selected Date -->
-        <div class="daily-tasks-box">
-          <div class="panel-header">
-            <h2>Daily Tasks (<span id="selected-date-label"></span>)</h2>
-          </div>
-
-          <form id="daily-form" class="add-form">
-            <input type="text" id="daily-title" placeholder="New daily habit (e.g., Read 20 mins)..." required />
-            <div class="qty-input">
-              <label for="daily-target">Target</label>
-              <input type="number" id="daily-target" value="1" min="1" />
-            </div>
-            <button type="submit">Add</button>
-          </form>
-
-          <ul id="daily-list" class="task-list"></ul>
-        </div>
-
-        <!-- Right: Calendar View -->
-        <div class="calendar-box">
-          <div class="calendar-header">
-            <button id="prev-month">&lt;</button>
-            <h3 id="calendar-month-year"></h3>
-            <button id="next-month">&gt;</button>
-          </div>
-          <div class="calendar-weekdays">
-            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
-            <span>Thu</span><span>Fri</span><span>Sat</span>
-          </div>
-          <div id="calendar-days" class="calendar-days"></div>
-          <div class="calendar-legend">
-            <span><i class="dot complete"></i> All Done</span>
-            <span><i class="dot partial"></i> Partial</span>
-            <span><i class="dot selected-dot"></i> Selected</span>
+      <section class="panel calendar-panel">
+        <div class="panel-header">
+          <h2>📅 Activity Calendar</h2>
+          <div class="cal-nav">
+            <button type="button" id="prev-month" aria-label="Previous Month">&lt;</button>
+            <span id="calendar-month"></span>
+            <button type="button" id="next-month" aria-label="Next Month">&gt;</button>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="calendar-weekdays">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+        <div id="selected-day-info" class="day-details">
+          Click any date to inspect completed tasks.
+        </div>
+      </section>
+    </main>
   </div>
 
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
